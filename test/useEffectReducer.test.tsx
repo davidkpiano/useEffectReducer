@@ -16,6 +16,29 @@ import {
 } from '../src';
 
 describe('useEffectReducer', () => {
+  it('runs an inline effect when its name matches an inherited map property', () => {
+    const runInline = vi.fn();
+    const reducer: EffectReducer<number, { type: 'RUN' }> = (
+      state,
+      _,
+      exec
+    ) => {
+      exec(function toString() {
+        runInline();
+      });
+      return state;
+    };
+
+    function Component() {
+      const [, dispatch] = useEffectReducer(reducer, 0, {});
+      return <button onClick={() => dispatch('RUN')}>Run effect</button>;
+    }
+
+    const { getByRole } = render(<Component />);
+    fireEvent.click(getByRole('button', { name: 'Run effect' }));
+    expect(runInline).toHaveBeenCalledTimes(1);
+  });
+
   it('basic example', async () => {
     interface User {
       name: string;
