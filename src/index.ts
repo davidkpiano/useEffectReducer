@@ -239,9 +239,12 @@ export function useEffectReducer<
   });
 
   // Only called from effects, never during render
-  const getExec = (entity: InternalEffectEntity<TState, TEvent>) =>
-    effectsMapRef.current?.[entity.type as TEffect['type']] ??
-    entity.effect.exec;
+  const getExec = (entity: InternalEffectEntity<TState, TEvent>) => {
+    const map = effectsMapRef.current;
+    const type = entity.type as TEffect['type'];
+    const mappedExec = map && Object.hasOwn(map, type) ? map[type] : undefined;
+    return mappedExec ?? entity.effect.exec;
+  };
 
   const createEntity = (
     effect: TEffect | EffectFunction<TState, TEvent, TEffect>
